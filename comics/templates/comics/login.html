@@ -1,0 +1,68 @@
+{% extends 'comics/base.html' %}
+
+{% block title %}
+Iniciar sesión
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .login {
+        max-width: 450px;
+        margin: 40px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .login input {
+        width: 100%;
+        padding: 12px;
+        box-sizing: border-box;
+        margin-top: 5px;
+    }
+
+    .login button {
+        width: 100%;
+        background: #202020;
+        color: white;
+        padding: 14px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .errorlist {
+        color: #b00020;
+    }
+</style>
+
+<div class="login">
+
+    <h1>Iniciar sesión</h1>
+
+    <p>Ingresa a tu cuenta para realizar reservas.</p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <button type="submit">
+            Iniciar sesión
+        </button>
+
+    </form>
+
+    <p>
+        ¿No tienes una cuenta?
+        <a href="{% url 'registro' %}">Regístrate aquí</a>
+    </p>
+
+</div>
+
+{% endblock %}

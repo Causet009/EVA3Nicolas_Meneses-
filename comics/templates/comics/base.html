@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{% block title %}Tienda de Cómics{% endblock %}</title>
 
     <style>
@@ -24,11 +25,32 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         nav a {
             color: white;
             text-decoration: none;
+        }
+
+        .menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .menu form {
+            margin: 0;
+        }
+
+        .salir {
+            background: #b00020;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
         }
 
         main {
@@ -43,15 +65,51 @@
 
 <header>
     <nav>
+
         <h2>Tienda de Cómics</h2>
 
-        <a href="/">Catálogo</a>
+        <div class="menu">
+
+            <a href="{% url 'catalogo' %}">Catálogo</a>
+
+            {% if user.is_authenticated %}
+
+                <span>
+                    Hola, {{ user.first_name|default:user.username }}
+                </span>
+
+                <form method="post" action="{% url 'logout' %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="salir">
+                        Cerrar sesión
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'login' %}">
+                    Iniciar sesión
+                </a>
+
+                <a href="{% url 'registro' %}">
+                    Registrarse
+                </a>
+
+            {% endif %}
+
+        </div>
+
     </nav>
 </header>
 
 <main>
+
     {% block content %}
     {% endblock %}
+
 </main>
 
 </body>
