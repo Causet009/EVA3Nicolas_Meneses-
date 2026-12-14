@@ -1,6 +1,10 @@
 import uuid
 
 from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.auth.views import redirect_to_login
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.db.models import F
 
 from .forms import ReservaForm, RegistroForm
 from .models import Comic, Editorial, Reserva
@@ -40,36 +44,47 @@ def detalle_comic(request, comic_id):
     )
 
     if request.method == 'POST':
+
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.path)
+
         formulario = ReservaForm(request.POST)
 
         if formulario.is_valid():
             cantidad = formulario.cleaned_data['cantidad']
 
-            if comic.stock == 0:
-                formulario.add_error(
-                    'cantidad',
-                    'Este cómic está agotado.'
-                )
+            with transaction.atomic():
+                actualizados = Comic.objects.filter(
+                    id=comic.id,
+                    disponible=True,
+                    stock__gte=cantidad
+                ).update(stock=F('stock') - cantidad)
 
-            elif cantidad > comic.stock:
-                formulario.add_error(
-                    'cantidad',
-                    f'Solo hay {comic.stock} unidades disponibles.'
-                )
+                if actualizados:
+                    reserva = formulario.save(commit=False)
 
-            else:
-                reserva = formulario.save(commit=False)
-                reserva.comic = comic
-                reserva.codigo = uuid.uuid4().hex[:10].upper()
-                reserva.save()
+                    reserva.usuario = request.user
+                    reserva.nombre = (
+                        request.user.first_name
+                        or request.user.username
+                    )
+                    reserva.email = request.user.email
+                    reserva.comic = comic
+                    reserva.codigo = uuid.uuid4().hex[:10].upper()
 
-                comic.stock -= cantidad
-                comic.save()
+                    reserva.save()
 
-                return redirect(
-                    'comprobante',
-                    codigo=reserva.codigo
-                )
+                    return redirect(
+                        'comprobante',
+                        codigo=reserva.codigo
+                    )
+
+            comic.refresh_from_db()
+
+            formulario.add_error(
+                'cantidad',
+                f'Solo hay {comic.stock} unidades disponibles.'
+            )
 
     else:
         formulario = ReservaForm()
@@ -84,10 +99,12 @@ def detalle_comic(request, comic_id):
     )
 
 
+@login_required
 def comprobante(request, codigo):
     reserva = get_object_or_404(
         Reserva,
-        codigo=codigo
+        codigo=codigo,
+        usuario=request.user
     )
 
     total = reserva.comic.precio * reserva.cantidad

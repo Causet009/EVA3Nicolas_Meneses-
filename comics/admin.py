@@ -10,6 +10,7 @@ class EditorialAdmin(admin.ModelAdmin):
 
 @admin.register(Comic)
 class ComicAdmin(admin.ModelAdmin):
+
     list_display = (
         'titulo',
         'editorial',
@@ -32,14 +33,16 @@ class ComicAdmin(admin.ModelAdmin):
 
     @admin.display(description='Precio')
     def precio_clp(self, obj):
-        return f"${obj.precio:,.0f}".replace(',', '.')
+        return f"${obj.precio:,}".replace(',', '.')
 
 
 @admin.register(Reserva)
 class ReservaAdmin(admin.ModelAdmin):
+
     list_display = (
         'codigo',
         'comic',
+        'usuario',
         'nombre',
         'rut',
         'cantidad',
@@ -53,4 +56,5 @@ class ReservaAdmin(admin.ModelAdmin):
     search_fields = (
         'nombre',
         'rut',
+        'usuario__username',
     )

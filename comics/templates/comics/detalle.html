@@ -58,17 +58,34 @@
         font-weight: bold;
         font-size: 18px;
     }
+
+    .boton-login {
+        display: inline-block;
+        background: #202020;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 5px;
+        text-decoration: none;
+    }
+
+    @media (max-width: 700px) {
+        .detalle {
+            grid-template-columns: 1fr;
+        }
+    }
 </style>
 
 <div class="detalle">
 
     <div>
         {% if comic.portada %}
-            <img src="{{ comic.portada.url }}" alt="{{ comic.titulo }}">
+            <img src="{{ comic.portada.url }}"
+                 alt="{{ comic.titulo }}">
         {% endif %}
     </div>
 
     <div>
+
         <h1>{{ comic.titulo }}</h1>
 
         <p>
@@ -109,11 +126,10 @@
             <strong>Descripción:</strong>
         </p>
 
-        <p>
-            {{ comic.descripcion }}
-        </p>
+        <p>{{ comic.descripcion }}</p>
 
         <div class="reserva">
+
             <h2>Reservar este cómic</h2>
 
             {% if comic.stock == 0 %}
@@ -122,9 +138,20 @@
                     Este cómic está agotado.
                 </p>
 
-            {% else %}
+            {% elif user.is_authenticated %}
+
+                <p>
+                    <strong>Nombre:</strong>
+                    {{ user.first_name|default:user.username }}
+                </p>
+
+                <p>
+                    <strong>Correo:</strong>
+                    {{ user.email }}
+                </p>
 
                 <form method="post">
+
                     {% csrf_token %}
 
                     {{ formulario.as_p }}
@@ -132,16 +159,31 @@
                     <button type="submit">
                         Reservar
                     </button>
+
                 </form>
 
+            {% else %}
+
+                <p>
+                    Debes iniciar sesión para reservar
+                    este cómic.
+                </p>
+
+                <a class="boton-login"
+                   href="{% url 'login' %}?next={{ request.path|urlencode }}">
+                    Iniciar sesión para reservar
+                </a>
+
             {% endif %}
+
         </div>
 
         <p>
-            <a href="/">
+            <a href="{% url 'catalogo' %}">
                 Volver al catálogo
             </a>
         </p>
+
     </div>
 
 </div>

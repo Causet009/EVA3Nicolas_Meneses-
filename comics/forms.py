@@ -56,29 +56,15 @@ class ReservaForm(forms.ModelForm):
     class Meta:
         model = Reserva
         fields = [
-            'nombre',
-            'email',
             'rut',
             'cantidad',
         ]
 
         labels = {
-            'nombre': 'Nombre',
-            'email': 'Correo electrónico',
             'rut': 'RUT',
         }
 
         widgets = {
-            'nombre': forms.TextInput(
-                attrs={
-                    'placeholder': 'Nombre completo'
-                }
-            ),
-            'email': forms.EmailInput(
-                attrs={
-                    'placeholder': 'correo@ejemplo.com'
-                }
-            ),
             'rut': forms.TextInput(
                 attrs={
                     'placeholder': '12.345.678-5'

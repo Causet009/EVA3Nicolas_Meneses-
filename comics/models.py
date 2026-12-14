@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 
 class Editorial(models.Model):
@@ -25,6 +26,7 @@ class Comic(models.Model):
     stock = models.PositiveIntegerField(default=0)
     disponible = models.BooleanField(default=True)
     descripcion = models.TextField(blank=True)
+
     portada = models.ImageField(
         upload_to='portadas/',
         blank=True,
@@ -39,11 +41,20 @@ class Comic(models.Model):
 
 
 class Reserva(models.Model):
+    usuario = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='reservas',
+        null=True,
+        blank=True
+    )
+
     comic = models.ForeignKey(
         Comic,
         on_delete=models.CASCADE,
         related_name='reservas'
     )
+
     nombre = models.CharField(max_length=100)
     email = models.EmailField()
     rut = models.CharField(max_length=12)
