@@ -137,3 +137,21 @@ def registro(request):
             'formulario': formulario,
         }
     )
+
+
+@login_required
+def mis_reservas(request):
+    reservas = Reserva.objects.filter(
+        usuario=request.user
+    ).select_related('comic').order_by('-fecha_reserva')
+
+    for reserva in reservas:
+        reserva.total = reserva.comic.precio * reserva.cantidad
+
+    return render(
+        request,
+        'comics/mis_reservas.html',
+        {
+            'reservas': reservas,
+        }
+    )

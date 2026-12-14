@@ -44,9 +44,7 @@ class Reserva(models.Model):
     usuario = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
-        related_name='reservas',
-        null=True,
-        blank=True
+        related_name='reservas'
     )
 
     comic = models.ForeignKey(

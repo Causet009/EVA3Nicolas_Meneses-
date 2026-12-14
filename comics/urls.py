@@ -38,4 +38,10 @@ urlpatterns = [
         auth_views.LogoutView.as_view(),
         name='logout'
     ),
+
+    path(
+        'mis-reservas/',
+        views.mis_reservas,
+        name='mis_reservas'
+    ),
 ]

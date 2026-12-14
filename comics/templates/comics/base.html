@@ -74,6 +74,10 @@
 
             {% if user.is_authenticated %}
 
+                <a href="{% url 'mis_reservas' %}">
+                    Mis reservas
+                </a>
+
                 <span>
                     Hola, {{ user.first_name|default:user.username }}
                 </span>
