@@ -2,7 +2,7 @@ import uuid
 
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import ReservaForm
+from .forms import ReservaForm, RegistroForm
 from .models import Comic, Editorial, Reserva
 
 
@@ -98,5 +98,25 @@ def comprobante(request, codigo):
         {
             'reserva': reserva,
             'total': total,
+        }
+    )
+
+
+def registro(request):
+    if request.method == 'POST':
+        formulario = RegistroForm(request.POST)
+
+        if formulario.is_valid():
+            formulario.save()
+            return redirect('catalogo')
+
+    else:
+        formulario = RegistroForm()
+
+    return render(
+        request,
+        'comics/registro.html',
+        {
+            'formulario': formulario,
         }
     )
