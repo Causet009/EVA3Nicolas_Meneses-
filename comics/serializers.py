@@ -47,6 +47,36 @@ class ComicSerializer(serializers.ModelSerializer):
         return obj.stock == 0
 
 
+class ComicStaffSerializer(serializers.ModelSerializer):
+
+    precio = serializers.IntegerField(min_value=1)
+    stock = serializers.IntegerField(min_value=0)
+
+    class Meta:
+        model = Comic
+
+        fields = [
+            'precio',
+            'stock',
+            'disponible',
+        ]
+
+    def validate(self, attrs):
+        permitidos = {'precio', 'stock', 'disponible'}
+
+        no_permitidos = (
+            set(self.initial_data.keys()) - permitidos
+        )
+
+        if no_permitidos:
+            raise serializers.ValidationError(
+                'Solo se permite modificar precio, '
+                'stock y disponibilidad.'
+            )
+
+        return attrs
+
+
 class ReservaSerializer(serializers.ModelSerializer):
 
     usuario = serializers.CharField(

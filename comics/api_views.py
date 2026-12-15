@@ -2,10 +2,12 @@ from rest_framework import viewsets, mixins
 from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from .models import Editorial, Comic, Reserva
+from .permissions import EsStaff
 
 from .serializers import (
     EditorialSerializer,
     ComicSerializer,
+    ComicStaffSerializer,
     ReservaSerializer,
 )
 
@@ -22,15 +24,40 @@ class EditorialViewSet(
 class ComicViewSet(
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
     viewsets.GenericViewSet
 ):
     serializer_class = ComicSerializer
-    permission_classes = [AllowAny]
+
+    http_method_names = [
+        'get',
+        'patch',
+        'head',
+        'options',
+    ]
+
+    def get_permissions(self):
+        if self.action == 'partial_update':
+            return [EsStaff()]
+
+        return [AllowAny()]
+
+    def get_serializer_class(self):
+        if self.action == 'partial_update':
+            return ComicStaffSerializer
+
+        return ComicSerializer
 
     def get_queryset(self):
-        comics = Comic.objects.filter(
-            disponible=True
-        ).select_related('editorial')
+        comics = Comic.objects.all().select_related(
+            'editorial'
+        )
+
+        if not (
+            self.request.user.is_authenticated
+            and self.request.user.is_staff
+        ):
+            comics = comics.filter(disponible=True)
 
         if self.action == 'list':
 
