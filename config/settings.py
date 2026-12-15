@@ -1,14 +1,37 @@
+import os
+
 from pathlib import Path
 from datetime import timedelta
+from dotenv import load_dotenv
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+load_dotenv(BASE_DIR / '.env')
 
-SECRET_KEY = 'django-insecure-comics-desarrollo-local'
 
-DEBUG = True
+SECRET_KEY = os.environ['SECRET_KEY']
 
-ALLOWED_HOSTS = []
+DEBUG = os.getenv(
+    'DEBUG', 'False'
+).strip().lower() == 'true'
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        'ALLOWED_HOSTS',
+        'localhost,127.0.0.1'
+    ).split(',')
+    if host.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        'CSRF_TRUSTED_ORIGINS', ''
+    ).split(',')
+    if origin.strip()
+]
 
 
 INSTALLED_APPS = [
@@ -90,7 +113,6 @@ USE_TZ = True
 
 
 STATIC_URL = 'static/'
-
 
 MEDIA_URL = '/media/'
 
