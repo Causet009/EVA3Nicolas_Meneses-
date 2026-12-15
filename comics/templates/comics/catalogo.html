@@ -1,4 +1,5 @@
 {% extends 'comics/base.html' %}
+{% load l10n %}
 
 {% block title %}
 Catálogo de Cómics
@@ -20,6 +21,7 @@ Catálogo de Cómics
         display: flex;
         gap: 10px;
         flex-wrap: wrap;
+        align-items: center;
     }
 
     .filtros input,
@@ -41,6 +43,12 @@ Catálogo de Cómics
         padding: 15px;
         border-radius: 8px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .comic:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.20);
     }
 
     .comic img {
@@ -52,11 +60,45 @@ Catálogo de Cómics
 
     .comic h2 {
         font-size: 20px;
+        margin-bottom: 10px;
+    }
+
+    .comic h2 a {
+        color: #222;
+        text-decoration: none;
+    }
+
+    .comic h2 a:hover {
+        color: #b00020;
     }
 
     .precio {
-        font-size: 20px;
+        font-size: 22px;
         font-weight: bold;
+        color: #222;
+    }
+
+    .estado {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .disponible {
+        background-color: #e4f5e9;
+        color: #187438;
+    }
+
+    .agotado {
+        background-color: #fde5e5;
+        color: #b00020;
+    }
+
+    .stock {
+        font-size: 14px;
+        color: #666;
     }
 </style>
 
@@ -89,7 +131,7 @@ Catálogo de Cómics
             Buscar
         </button>
 
-        <a href="/">
+        <a href="{% url 'catalogo' %}">
             Limpiar
         </a>
 
@@ -103,22 +145,49 @@ Catálogo de Cómics
         <div class="comic">
 
             {% if comic.portada %}
-                <img src="{{ comic.portada.url }}" alt="{{ comic.titulo }}">
+                <a href="{% url 'detalle_comic' comic.id %}">
+                    <img
+                        src="{{ comic.portada.url }}"
+                        alt="{{ comic.titulo }}"
+                    >
+                </a>
             {% endif %}
 
-          <h2>
-    <a href="{% url 'detalle_comic' comic.id %}">
-        {{ comic.titulo }}
-    </a>
-</h2>
+            <h2>
+                <a href="{% url 'detalle_comic' comic.id %}">
+                    {{ comic.titulo }}
+                </a>
+            </h2>
 
             <p>
                 Editorial: {{ comic.editorial }}
             </p>
 
             <p class="precio">
-                ${{ comic.precio }}
+                ${{ comic.precio|localize }}
             </p>
+
+            {% if comic.stock == 0 %}
+
+                <span class="estado agotado">
+                    AGOTADO
+                </span>
+
+                <p class="stock">
+                    Sin ejemplares disponibles
+                </p>
+
+            {% else %}
+
+                <span class="estado disponible">
+                    DISPONIBLE
+                </span>
+
+                <p class="stock">
+                    Stock: {{ comic.stock }} unidades
+                </p>
+
+            {% endif %}
 
         </div>
 
