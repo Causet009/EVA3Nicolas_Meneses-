@@ -1,18 +1,15 @@
 # Uso de Inteligencia Artificial
 
-Durante el desarrollo de este proyecto se utilizo chat gpt
+## Sumativa 3
 
-## Herramienta utilizada
+Herramientas utilizadas: ChatGPT y GitHub Copilot.
 
-- ChatGPT de OpenAI.
-- copilot
+Se utilizaron como apoyo para resolver dudas sobre Django y Git, corregir errores y orientar la implementación de validaciones de RUT y stock.
 
-## Uso realizado
+## Taller final
 
-La inteligencia artificial se utilizó para:
+Herramienta utilizada: ChatGPT.
 
-- Orientar el orden de desarrollo de algunas funcionalidades.
-- Resolver dudas específicas sobre Django y Git.
-- Apoyar en la identificación y corrección de algunos errores.
-- Guiar la implementación de validaciones como RUT y control de stock.
-- Explicar algunos fragmentos de código para facilitar su comprensión.
+Se utilizó como apoyo para la implementación y revisión de código, resolución de errores, configuración de la API REST, autenticación JWT y despliegue en PythonAnywhere.
+
+Las funcionalidades fueron probadas durante el desarrollo del proyecto.
