@@ -6,7 +6,11 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
-from .api_views import EditorialViewSet, ComicViewSet
+from .api_views import (
+    EditorialViewSet,
+    ComicViewSet,
+    ReservaViewSet,
+)
 
 
 router = DefaultRouter()
@@ -21,6 +25,12 @@ router.register(
     'comics',
     ComicViewSet,
     basename='comics'
+)
+
+router.register(
+    'reservas',
+    ReservaViewSet,
+    basename='reservas'
 )
 
 
