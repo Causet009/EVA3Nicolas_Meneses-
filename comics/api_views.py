@@ -19,6 +19,35 @@ class ComicViewSet(
     mixins.RetrieveModelMixin,
     viewsets.GenericViewSet
 ):
-    queryset = Comic.objects.filter(disponible=True)
     serializer_class = ComicSerializer
     permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        comics = Comic.objects.filter(
+            disponible=True
+        ).select_related('editorial')
+
+        if self.action == 'list':
+
+            editorial = self.request.query_params.get(
+                'editorial'
+            )
+
+            buscar = self.request.query_params.get(
+                'buscar'
+            )
+
+            if editorial:
+                if not editorial.isascii() or not editorial.isdigit():
+                    return comics.none()
+
+                comics = comics.filter(
+                    editorial_id=editorial
+                )
+
+            if buscar:
+                comics = comics.filter(
+                    titulo__icontains=buscar
+                )
+
+        return comics
